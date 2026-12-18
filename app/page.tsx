@@ -12,27 +12,27 @@ const fallbackProjects = [
   {
     title: "Academia da Saúde",
     description: "Atividades físicas orientadas e promoção da saúde.",
-    audience: "Adultos e idosos",
+    target_audience: "Adultos e idosos",
   },
   {
     title: "Basquete",
     description: "Iniciação esportiva e atividades para crianças e jovens.",
-    audience: "Crianças e jovens",
+    target_audience: "Crianças e jovens",
   },
   {
     title: "Futebol",
     description: "Atividades e formação esportiva nos bairros.",
-    audience: "Crianças e jovens",
+    target_audience: "Crianças e jovens",
   },
   {
     title: "Vôlei",
     description: "Iniciação e prática orientada da modalidade.",
-    audience: "Jovens",
+    target_audience: "Jovens",
   },
   {
     title: "Corridas em Paudalho",
     description: "Espaço para divulgar grupos e movimentos de corrida.",
-    audience: "Todas as idades",
+    target_audience: "Todas as idades",
   },
 ];
 
@@ -200,7 +200,7 @@ export default async function HomePage() {
                     <span className="project-tag">Projeto esportivo</span>
                     <h3>{project.title}</h3>
                     <p>{project.description}</p>
-                    <small>Público: {project.audience}</small>
+                    <small>Público: {project.target_audience}</small>
                   </div>
                 </article>
               ))}
