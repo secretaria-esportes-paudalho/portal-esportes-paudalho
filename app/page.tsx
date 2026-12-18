@@ -8,7 +8,7 @@ const navigation = [
   ["Institucional", "#institucional"],
 ];
 
-const projects = [
+const fallbackProjects = [
   {
     title: "Academia da Saúde",
     description: "Atividades físicas orientadas e promoção da saúde.",
@@ -58,7 +58,25 @@ function EmptyState({ children }: { children: React.ReactNode }) {
   return <div className="empty-state">{children}</div>;
 }
 
-export default function HomePage() {
+export default async function HomePage() {
+  const { createClient } = await import("@/lib/supabase/server");
+  const supabase = await createClient();
+
+  const [newsResult, eventsResult, projectsResult, competitionsResult] = supabase
+    ? await Promise.all([
+        supabase.from("news").select("id,title,summary,slug,published_at").eq("status", "published").order("published_at", { ascending: false }).limit(3),
+        supabase.from("events").select("id,title,description,location,start_at,slug").eq("status", "published").order("start_at", { ascending: true }).limit(3),
+        supabase.from("sports_projects").select("id,title,description,target_audience,slug").eq("status", "published").order("created_at", { ascending: false }).limit(6),
+        supabase.from("competitions").select("id,title,description,location,starts_at,slug").eq("status", "published").order("starts_at", { ascending: true }).limit(3),
+      ])
+    : [null, null, null, null];
+
+  const newsItems = newsResult?.data ?? [];
+  const eventItems = eventsResult?.data ?? [];
+  const projectItems = projectsResult?.data?.length
+    ? projectsResult.data
+    : fallbackProjects.map((project, index) => ({ ...project, id: String(index) }));
+  const competitionItems = competitionsResult?.data ?? [];
   return (
     <>
       <div className="topbar">
@@ -123,7 +141,20 @@ export default function HomePage() {
               title="Notícias e movimentações"
               description="Acompanhe as ações, atividades e novidades da Secretaria de Esportes."
             />
-            <EmptyState>As notícias serão exibidas aqui assim que forem cadastradas no portal.</EmptyState>
+            {newsItems.length ? (
+              <div className="project-grid">
+                {newsItems.map((item) => (
+                  <article className="project-card" key={item.id}>
+                    <div className="project-symbol" aria-hidden="true">▤</div>
+                    <div className="project-body">
+                      <span className="project-tag">Notícia</span>
+                      <h3>{item.title}</h3>
+                      <p>{item.summary ?? "Acompanhe esta publicação da Secretaria."}</p>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            ) : <EmptyState>As notícias serão exibidas aqui assim que forem cadastradas no portal.</EmptyState>}
           </div>
         </section>
 
@@ -134,7 +165,21 @@ export default function HomePage() {
               title="Calendário esportivo"
               description="Consulte os próximos eventos e atividades esportivas de Paudalho."
             />
-            <EmptyState>Não há eventos publicados no momento. Volte em breve para conferir a agenda.</EmptyState>
+            {eventItems.length ? (
+              <div className="project-grid">
+                {eventItems.map((item) => (
+                  <article className="project-card" key={item.id}>
+                    <div className="project-symbol" aria-hidden="true">▦</div>
+                    <div className="project-body">
+                      <span className="project-tag">Evento</span>
+                      <h3>{item.title}</h3>
+                      <p>{item.description ?? "Evento esportivo em Paudalho."}</p>
+                      {item.location ? <small>Local: {item.location}</small> : null}
+                    </div>
+                  </article>
+                ))}
+              </div>
+            ) : <EmptyState>Não há eventos publicados no momento. Volte em breve para conferir a agenda.</EmptyState>}
           </div>
         </section>
 
@@ -146,7 +191,7 @@ export default function HomePage() {
               description="Conheça as modalidades e iniciativas esportivas divulgadas pela Secretaria."
             />
             <div className="project-grid">
-              {projects.map((project, index) => (
+              {projectItems.map((project, index) => (
                 <article className="project-card" key={project.title}>
                   <div className={`project-symbol symbol-${index + 1}`} aria-hidden="true">
                     {["✚", "◉", "⚽", "↗", "⌁"][index]}
@@ -177,7 +222,11 @@ export default function HomePage() {
               <span className="panel-icon">♜</span>
               <strong>Competições de Paudalho</strong>
               <p>Em breve, informações das competições e acesso ao sistema Copa Fácil.</p>
-              <span className="coming-soon">Conteúdo em preparação</span>
+              {competitionItems.length ? (
+                <ul className="competition-list">
+                  {competitionItems.map((item) => <li key={item.id}><strong>{item.title}</strong>{item.location ? <span> · {item.location}</span> : null}</li>)}
+                </ul>
+              ) : <span className="coming-soon">Conteúdo em preparação</span>}
             </div>
           </div>
         </section>
