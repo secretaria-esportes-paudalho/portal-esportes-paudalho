@@ -100,7 +100,7 @@ export default async function HomePage() {
               <a href={href} key={href}>{label}</a>
             ))}
           </nav>
-          <a className="header-contact" href="#contato">Contato</a>
+          <div className="header-actions"><a className="header-contact" href="#contato">Contato</a><a className="header-contact" href="/login">Área administrativa</a></div>
         </div>
       </header>
 
