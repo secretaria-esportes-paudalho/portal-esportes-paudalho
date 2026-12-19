@@ -17,16 +17,17 @@ export default function ForgotPasswordPage() {
     setError("");
     try {
       const supabase = createClient();
-      const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      const { error: resetError } = await supabase.auth.resetPasswordForEmail(email.trim(), {
         redirectTo: `${window.location.origin}/reset-password`,
       });
-      if (error) {
-        setError("Não foi possível enviar o e-mail. Tente novamente.");
+      if (resetError) {
+        setError(`O Supabase informou: ${resetError.message}${resetError.status ? ` (código ${resetError.status})` : ""}`);
       } else {
-        setMessage("Enviamos um novo link de recuperação. Abra o e-mail e clique no link para cadastrar sua nova senha.");
+        setMessage("Solicitação aceita pelo Supabase. Confira a caixa de entrada, Spam e Lixo eletrônico. Se não chegar, aguarde alguns minutos antes de tentar novamente.");
       }
-    } catch {
-      setError("Não foi possível conectar ao sistema. Tente novamente.");
+    } catch (caught) {
+      const detail = caught instanceof Error ? caught.message : "Erro inesperado ao conectar ao serviço.";
+      setError(`Falha ao solicitar recuperação: ${detail}`);
     } finally {
       setLoading(false);
     }
@@ -43,7 +44,7 @@ export default function ForgotPasswordPage() {
             <input type="email" required value={email} onChange={(event) => setEmail(event.target.value)} style={{ display: "block", width: "100%", boxSizing: "border-box", marginTop: 7, padding: 13, border: "1px solid #cbd5e1", borderRadius: 10, fontSize: 16 }} />
           </label>
           {message ? <p role="status" style={{ color: "#067647", background: "#ecfdf3", padding: 12, borderRadius: 8 }}>{message}</p> : null}
-          {error ? <p role="alert" style={{ color: "#b42318", background: "#fff1f0", padding: 12, borderRadius: 8 }}>{error}</p> : null}
+          {error ? <p role="alert" style={{ color: "#b42318", background: "#fff1f0", padding: 12, borderRadius: 8, overflowWrap: "anywhere" }}>{error}</p> : null}
           <button type="submit" disabled={loading} style={{ border: 0, borderRadius: 10, padding: 14, background: "#d81e26", color: "#fff", fontWeight: 800, fontSize: 16, cursor: loading ? "wait" : "pointer" }}>
             {loading ? "Enviando..." : "Enviar link de recuperação"}
           </button>
