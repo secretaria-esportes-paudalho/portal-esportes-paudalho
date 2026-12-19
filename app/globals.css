@@ -51,6 +51,8 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .desktop-nav a { padding: 10px 9px; border-radius: 9px; text-decoration: none; color: var(--ink); font-size: .91rem; font-weight: 700; white-space: nowrap; }
 .desktop-nav a:hover { background: #e9f2fb; color: var(--blue); }
 .header-contact { background: var(--red); color: #fff; text-decoration: none; padding: 11px 17px; border-radius: 10px; font-weight: 800; white-space: nowrap; }
+.header-actions { display: flex; align-items: center; gap: 10px; }
+.header-actions .header-contact { margin-left: 0; }
 .header-contact:hover, .button-red:hover { background: var(--red-dark); }
 
 .hero { position: relative; overflow: hidden; color: #fff; background: linear-gradient(112deg, #06173a 0%, #0a2456 62%, #0b5da3 100%); }
