@@ -7,60 +7,40 @@ import { createClient } from "@/lib/supabase/client";
 export default function ResetPasswordPage() {
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
-  const [message, setMessage] = useState("Validando o link de recuperação...");
+  const [message, setMessage] = useState("Validando sua autorização...");
   const [sessionReady, setSessionReady] = useState(false);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     let active = true;
 
-    async function validateRecoveryLink() {
+    async function validateRecoverySession() {
       try {
         const supabase = createClient();
-        const url = new URL(window.location.href);
-        const code = url.searchParams.get("code");
-        const accessToken = url.hash.match(/(?:^#|&)access_token=([^&]+)/)?.[1];
-        const refreshToken = url.hash.match(/(?:^#|&)refresh_token=([^&]+)/)?.[1];
-        const urlError = url.searchParams.get("error_description");
+        const { data, error } = await supabase.auth.getUser();
 
-        if (urlError) {
-          throw new Error(decodeURIComponent(urlError.replace(/\\+/g, " ")));
-        }
-
-        if (code) {
-          const { error } = await supabase.auth.exchangeCodeForSession(code);
-          if (error) throw error;
-        } else if (accessToken && refreshToken) {
-          const { error } = await supabase.auth.setSession({
-            access_token: decodeURIComponent(accessToken),
-            refresh_token: decodeURIComponent(refreshToken),
-          });
-          if (error) throw error;
-        } else {
-          const { data: { session } } = await supabase.auth.getSession();
-          if (!session) {
-            throw new Error("O link não contém uma autorização válida. Solicite um novo link de recuperação.");
-          }
+        if (error) throw error;
+        if (!data.user) {
+          throw new Error("Não foi possível confirmar a autorização. Solicite um novo link de recuperação.");
         }
 
         if (!active) return;
-        window.history.replaceState({}, document.title, "/reset-password");
         setSessionReady(true);
         setMessage("");
-      } catch (caught) {
+      } catch {
         if (!active) return;
-        const detail = caught instanceof Error ? caught.message : "Não foi possível validar o link.";
-        setMessage(detail);
+        setMessage("O link de recuperação é inválido ou expirou. Solicite um novo link para continuar.");
       }
     }
 
-    validateRecoveryLink();
+    validateRecoverySession();
     return () => { active = false; };
   }, []);
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setMessage("");
+
     if (password.length < 8) {
       setMessage("A nova senha precisa ter pelo menos 8 caracteres.");
       return;
@@ -69,18 +49,21 @@ export default function ResetPasswordPage() {
       setMessage("As senhas não conferem.");
       return;
     }
+
     setLoading(true);
     try {
       const supabase = createClient();
       const { error } = await supabase.auth.updateUser({ password });
+
       if (error) {
         setMessage(`Não foi possível atualizar a senha: ${error.message}`);
         return;
       }
+
       setMessage("Senha atualizada com sucesso. Agora você pode entrar na área administrativa.");
       setSessionReady(false);
     } catch {
-      setMessage("O link pode ter expirado. Solicite um novo e-mail de recuperação.");
+      setMessage("Não foi possível atualizar a senha. Solicite um novo link de recuperação.");
     } finally {
       setLoading(false);
     }
