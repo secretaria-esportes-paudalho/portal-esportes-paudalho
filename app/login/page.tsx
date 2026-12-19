@@ -64,6 +64,9 @@ export default function LoginPage() {
           <label style={{ color: "#24344d", fontWeight: 700, fontSize: 14 }}>Senha
             <input type="password" autoComplete="current-password" required value={password} onChange={(event) => setPassword(event.target.value)} style={{ display: "block", width: "100%", boxSizing: "border-box", marginTop: 7, padding: 13, border: "1px solid #cbd5e1", borderRadius: 10, fontSize: 16 }} />
           </label>
+          <div style={{ textAlign: "right", marginTop: -4 }}>
+            <Link href="/esqueci-senha" style={{ color: "#0b6fc0", fontSize: 14, fontWeight: 700, textDecoration: "none" }}>Esqueci minha senha</Link>
+          </div>
           {message ? <p role="alert" style={{ color: "#b42318", background: "#fff1f0", padding: 12, borderRadius: 8, margin: 0 }}>{message}</p> : null}
           <button type="submit" disabled={loading} style={{ border: 0, borderRadius: 10, padding: 14, marginTop: 6, background: "#d81e26", color: "#fff", fontWeight: 800, fontSize: 16, cursor: loading ? "wait" : "pointer" }}>
             {loading ? "Verificando..." : "Entrar"}
